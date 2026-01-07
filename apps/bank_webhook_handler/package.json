@@ -13,11 +13,11 @@
   "description": "",
   "dependencies": {
     "@repo/db": "*",
-    "@sendgrid/mail": "^8.1.4",
     "@types/express": "^5.0.0",
     "dotenv": "^16.4.7",
     "esbuild": "^0.24.0",
     "express": "^4.21.2",
+    "sib-api-v3-sdk": "^8.2.0",
     "node-cron": "^3.0.3"
   },
   "devDependencies": {

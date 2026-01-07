@@ -3,9 +3,13 @@ require('dotenv').config()
 import express from "express";
 import db from "@repo/db/client";
 import cron from "node-cron";
+import SibApiV3Sdk from 'sib-api-v3-sdk';
 
-const sgMail = require('@sendgrid/mail')
-sgMail.setApiKey(process.env.SENDGRID_API_KEY)
+// Configure Brevo (Sib) client
+const defaultClient = SibApiV3Sdk.ApiClient.instance;
+const apiKeyAuth = defaultClient.authentications['api-key'];
+apiKeyAuth.apiKey = process.env.BREVO_API_KEY || '';
+const tranEmailsApi = new SibApiV3Sdk.TransactionalEmailsApi();
 
 const app = express();
 app.use(express.json())
@@ -104,19 +108,19 @@ app.post("/exp/sendEmail", async (req, res): Promise<any> => {
             },
         });
 
-        const msg = {
-            to: user.email,
-            from: process.env.FROM,
-            templateId: process.env.TEMPLATE_ID,
-            dynamicTemplateData: {
-                otp: otp,
-                unsubscribe: "https://example.com/unsubscribe",
-                unsubscribe_preferences: "https://example.com/preferences",
-                support_link: "https://example.com/support",
-            },
-        };
-
-        await sgMail.send(msg);
+                await tranEmailsApi.sendTransacEmail({
+                    sender: { name: 'Paytm', email: process.env.FROM_EMAIL || 'postmaster@paytm.example' },
+                    to: [{ email: user.email }],
+                    subject: 'Paytm OTP',
+                    templateId: Number(process.env.BREVO_TEMPLATE_ID),
+                    params: {
+                        otp: otp,
+                        unsubscribe: "https://example.com/unsubscribe",
+                        unsubscribe_preferences: "https://example.com/preferences",
+                        support_link: "https://example.com/support",
+                    },
+                });
+        //   console.log(data);
         return res.json({ success: true, msg: "OTP sent successfully" });
     } catch (error) {
         console.error("Error sending OTP email:", error);
@@ -217,19 +221,18 @@ app.post("/exp/sendEmailPass", async (req, res): Promise<any> => {
             },
         });
 
-        const msg = {
-            to: email,
-            from: process.env.FROM,
-            templateId: process.env.TEMPLATE_ID,
-            dynamicTemplateData: {
-                otp: otp,
-                unsubscribe: "https://example.com/unsubscribe",
-                unsubscribe_preferences: "https://example.com/preferences",
-                support_link: "https://example.com/support",
-            },
-        };
-
-        await sgMail.send(msg);
+                await tranEmailsApi.sendTransacEmail({
+                    sender: { name: 'Paytm', email: process.env.FROM_EMAIL || 'postmaster@paytm.example' },
+                    to: [{ email: email }],
+                    subject: 'Paytm OTP',
+                    templateId: Number(process.env.BREVO_TEMPLATE_ID),
+                    params: {
+                        otp: otp,
+                        unsubscribe: "https://example.com/unsubscribe",
+                        unsubscribe_preferences: "https://example.com/preferences",
+                        support_link: "https://example.com/support",
+                    },
+                });
 
         return res.json({ success: true, msg: "OTP sent successfully" });
     } catch (error) {
