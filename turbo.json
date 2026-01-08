@@ -1,23 +1,16 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [
-    "**/.env"
-  ],
+  "globalDependencies": ["**/.env"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        ".next/**", 
-        "!.next/cache/**",
-        "dist/**",
-        ".dist/**"
-      ],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".dist/**"],
       "env": [
-        "SENDGRID_API_KEY",
-        "FROM",
-        "TEMPLATE_ID",
-        "PORT",
         "DATABASE_URL",
+        "PORT",
+        "BREVO_API_KEY",
+        "FROM_EMAIL",
+        " BREVO_TEMPLATE_ID",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
         "JWT_SECRET",
